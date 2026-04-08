@@ -16,4 +16,19 @@ public class GlobalExceptionHandler {
         response.put("message", ex.getMessage());
         return ResponseEntity.status(ex.getErrorCode()).body(response);
     }
+
+    @ExceptionHandler(
+            MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> manejarValidacion(
+            MethodArgumentNotValidException ex) {
+        Map<String, String> errores = new HashMap<>();
+        ex.getBindingResult()
+                .getFieldErrors()
+                .forEach(e ->
+                        errores.put(
+                                e.getField(),
+                                e.getDefaultMessage()));
+        return errores;
+    }
 }
